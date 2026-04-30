@@ -1,5 +1,5 @@
 /*
- * (C) Copyright IBM Corp. 2020.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with
  * the License. You may obtain a copy of the License at
@@ -10,6 +10,7 @@
  * an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations under the License.
  */
+
 package com.ibm.cloud.networking.custom_pages.v1.model;
 
 import java.util.Date;
@@ -41,6 +42,8 @@ public class CustomPageObject extends GenericModel {
     String IP_BLOCK = "ip_block";
     /** under_attack. */
     String UNDER_ATTACK = "under_attack";
+    /** always_online. */
+    String ALWAYS_ONLINE = "always_online";
   }
 
   public interface RequiredTokens {
@@ -52,6 +55,8 @@ public class CustomPageObject extends GenericModel {
     String CLOUDFLARE_ERROR_500S_BOX = "::CLOUDFLARE_ERROR_500S_BOX::";
     /** ::CLOUDFLARE_ERROR_1000S_BOX::. */
     String CLOUDFLARE_ERROR_1000S_BOX = "::CLOUDFLARE_ERROR_1000S_BOX::";
+    /** ::ALWAYS_ONLINE_NO_COPY_BOX::. */
+    String ALWAYS_ONLINE_NO_COPY_BOX = "::ALWAYS_ONLINE_NO_COPY_BOX::";
   }
 
   /**
@@ -76,6 +81,8 @@ public class CustomPageObject extends GenericModel {
   protected Date modifiedOn;
   protected String url;
   protected String state;
+
+  protected CustomPageObject() { }
 
   /**
    * Gets the id.

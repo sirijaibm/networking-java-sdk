@@ -1,5 +1,5 @@
 /*
- * (C) Copyright IBM Corp. 2020.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with
  * the License. You may obtain a copy of the License at
@@ -10,6 +10,7 @@
  * an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations under the License.
  */
+
 package com.ibm.cloud.networking.custom_pages.v1;
 
 import com.ibm.cloud.networking.custom_pages.v1.CustomPages;
@@ -28,11 +29,9 @@ import com.ibm.cloud.sdk.core.http.Response;
 import com.ibm.cloud.sdk.core.security.Authenticator;
 import com.ibm.cloud.sdk.core.security.NoAuthAuthenticator;
 import com.ibm.cloud.sdk.core.service.model.FileWithMetadata;
-import com.ibm.cloud.sdk.core.util.EnvironmentUtils;
+import com.ibm.cloud.sdk.core.util.DateUtils;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +54,346 @@ public class CustomPagesTest {
   protected MockWebServer server;
   protected CustomPages customPagesService;
 
-  public void constructClientService() throws Throwable {
+  // Construct the service with a null authenticator (negative test)
+  @Test(expectedExceptions = IllegalArgumentException.class)
+  public void testConstructorWithNullAuthenticator() throws Throwable {
+    final String serviceName = "testService";
+    // Set mock values for global params
+    String crn = "testString";
+    String zoneIdentifier = "testString";
+    new CustomPages(crn, zoneIdentifier, serviceName, null);
+  }
+
+
+  // Test the getter for the crn global parameter
+  @Test
+  public void testGetCrn() throws Throwable {
+    assertEquals(customPagesService.getCrn(), "testString");
+  }
+
+
+  // Test the getter for the zoneIdentifier global parameter
+  @Test
+  public void testGetZoneIdentifier() throws Throwable {
+    assertEquals(customPagesService.getZoneIdentifier(), "testString");
+  }
+
+  // Test the listInstanceCustomPages operation with a valid options model parameter
+  @Test
+  public void testListInstanceCustomPagesWOptions() throws Throwable {
+    // Register a mock response
+    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": [{\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-03-28T02:39:06.656Z\", \"modified_on\": \"2019-04-01T07:17:18.358Z\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}], \"result_info\": {\"page\": 1, \"per_page\": 20, \"total_pages\": 1, \"count\": 10, \"total_count\": 10}}";
+    String listInstanceCustomPagesPath = "/v1/testString/custom_pages";
+    server.enqueue(new MockResponse()
+      .setHeader("Content-type", "application/json")
+      .setResponseCode(200)
+      .setBody(mockResponseBody));
+
+    // Construct an instance of the ListInstanceCustomPagesOptions model
+    ListInstanceCustomPagesOptions listInstanceCustomPagesOptionsModel = new ListInstanceCustomPagesOptions();
+
+    // Invoke listInstanceCustomPages() with a valid options model and verify the result
+    Response<ListCustomPagesResp> response = customPagesService.listInstanceCustomPages(listInstanceCustomPagesOptionsModel).execute();
+    assertNotNull(response);
+    ListCustomPagesResp responseObj = response.getResult();
+    assertNotNull(responseObj);
+
+    // Verify the contents of the request sent to the mock server
+    RecordedRequest request = server.takeRequest();
+    assertNotNull(request);
+    assertEquals(request.getMethod(), "GET");
+    // Verify request path
+    String parsedPath = TestUtilities.parseReqPath(request);
+    assertEquals(parsedPath, listInstanceCustomPagesPath);
+    // Verify that there is no query string
+    Map<String, String> query = TestUtilities.parseQueryString(request);
+    assertNull(query);
+  }
+
+  // Test the listInstanceCustomPages operation with and without retries enabled
+  @Test
+  public void testListInstanceCustomPagesWRetries() throws Throwable {
+    customPagesService.enableRetries(4, 30);
+    testListInstanceCustomPagesWOptions();
+
+    customPagesService.disableRetries();
+    testListInstanceCustomPagesWOptions();
+  }
+
+  // Test the getInstanceCustomPage operation with a valid options model parameter
+  @Test
+  public void testGetInstanceCustomPageWOptions() throws Throwable {
+    // Register a mock response
+    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-03-28T02:39:06.656Z\", \"modified_on\": \"2019-04-01T07:17:18.358Z\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
+    String getInstanceCustomPagePath = "/v1/testString/custom_pages/basic_challenge";
+    server.enqueue(new MockResponse()
+      .setHeader("Content-type", "application/json")
+      .setResponseCode(200)
+      .setBody(mockResponseBody));
+
+    // Construct an instance of the GetInstanceCustomPageOptions model
+    GetInstanceCustomPageOptions getInstanceCustomPageOptionsModel = new GetInstanceCustomPageOptions.Builder()
+      .pageIdentifier("basic_challenge")
+      .build();
+
+    // Invoke getInstanceCustomPage() with a valid options model and verify the result
+    Response<CustomPageSpecificResp> response = customPagesService.getInstanceCustomPage(getInstanceCustomPageOptionsModel).execute();
+    assertNotNull(response);
+    CustomPageSpecificResp responseObj = response.getResult();
+    assertNotNull(responseObj);
+
+    // Verify the contents of the request sent to the mock server
+    RecordedRequest request = server.takeRequest();
+    assertNotNull(request);
+    assertEquals(request.getMethod(), "GET");
+    // Verify request path
+    String parsedPath = TestUtilities.parseReqPath(request);
+    assertEquals(parsedPath, getInstanceCustomPagePath);
+    // Verify that there is no query string
+    Map<String, String> query = TestUtilities.parseQueryString(request);
+    assertNull(query);
+  }
+
+  // Test the getInstanceCustomPage operation with and without retries enabled
+  @Test
+  public void testGetInstanceCustomPageWRetries() throws Throwable {
+    customPagesService.enableRetries(4, 30);
+    testGetInstanceCustomPageWOptions();
+
+    customPagesService.disableRetries();
+    testGetInstanceCustomPageWOptions();
+  }
+
+  // Test the getInstanceCustomPage operation with a null options model (negative test)
+  @Test(expectedExceptions = IllegalArgumentException.class)
+  public void testGetInstanceCustomPageNoOptions() throws Throwable {
+    server.enqueue(new MockResponse());
+    customPagesService.getInstanceCustomPage(null).execute();
+  }
+
+  // Test the updateInstanceCustomPage operation with a valid options model parameter
+  @Test
+  public void testUpdateInstanceCustomPageWOptions() throws Throwable {
+    // Register a mock response
+    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-03-28T02:39:06.656Z\", \"modified_on\": \"2019-04-01T07:17:18.358Z\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
+    String updateInstanceCustomPagePath = "/v1/testString/custom_pages/basic_challenge";
+    server.enqueue(new MockResponse()
+      .setHeader("Content-type", "application/json")
+      .setResponseCode(200)
+      .setBody(mockResponseBody));
+
+    // Construct an instance of the UpdateInstanceCustomPageOptions model
+    UpdateInstanceCustomPageOptions updateInstanceCustomPageOptionsModel = new UpdateInstanceCustomPageOptions.Builder()
+      .pageIdentifier("basic_challenge")
+      .url("https://www.example.com/basic_challenge_error.html")
+      .state("customized")
+      .build();
+
+    // Invoke updateInstanceCustomPage() with a valid options model and verify the result
+    Response<CustomPageSpecificResp> response = customPagesService.updateInstanceCustomPage(updateInstanceCustomPageOptionsModel).execute();
+    assertNotNull(response);
+    CustomPageSpecificResp responseObj = response.getResult();
+    assertNotNull(responseObj);
+
+    // Verify the contents of the request sent to the mock server
+    RecordedRequest request = server.takeRequest();
+    assertNotNull(request);
+    assertEquals(request.getMethod(), "PUT");
+    // Verify request path
+    String parsedPath = TestUtilities.parseReqPath(request);
+    assertEquals(parsedPath, updateInstanceCustomPagePath);
+    // Verify that there is no query string
+    Map<String, String> query = TestUtilities.parseQueryString(request);
+    assertNull(query);
+  }
+
+  // Test the updateInstanceCustomPage operation with and without retries enabled
+  @Test
+  public void testUpdateInstanceCustomPageWRetries() throws Throwable {
+    customPagesService.enableRetries(4, 30);
+    testUpdateInstanceCustomPageWOptions();
+
+    customPagesService.disableRetries();
+    testUpdateInstanceCustomPageWOptions();
+  }
+
+  // Test the updateInstanceCustomPage operation with a null options model (negative test)
+  @Test(expectedExceptions = IllegalArgumentException.class)
+  public void testUpdateInstanceCustomPageNoOptions() throws Throwable {
+    server.enqueue(new MockResponse());
+    customPagesService.updateInstanceCustomPage(null).execute();
+  }
+
+  // Test the listZoneCustomPages operation with a valid options model parameter
+  @Test
+  public void testListZoneCustomPagesWOptions() throws Throwable {
+    // Register a mock response
+    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": [{\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-03-28T02:39:06.656Z\", \"modified_on\": \"2019-04-01T07:17:18.358Z\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}], \"result_info\": {\"page\": 1, \"per_page\": 20, \"total_pages\": 1, \"count\": 10, \"total_count\": 10}}";
+    String listZoneCustomPagesPath = "/v1/testString/zones/testString/custom_pages";
+    server.enqueue(new MockResponse()
+      .setHeader("Content-type", "application/json")
+      .setResponseCode(200)
+      .setBody(mockResponseBody));
+
+    // Construct an instance of the ListZoneCustomPagesOptions model
+    ListZoneCustomPagesOptions listZoneCustomPagesOptionsModel = new ListZoneCustomPagesOptions();
+
+    // Invoke listZoneCustomPages() with a valid options model and verify the result
+    Response<ListCustomPagesResp> response = customPagesService.listZoneCustomPages(listZoneCustomPagesOptionsModel).execute();
+    assertNotNull(response);
+    ListCustomPagesResp responseObj = response.getResult();
+    assertNotNull(responseObj);
+
+    // Verify the contents of the request sent to the mock server
+    RecordedRequest request = server.takeRequest();
+    assertNotNull(request);
+    assertEquals(request.getMethod(), "GET");
+    // Verify request path
+    String parsedPath = TestUtilities.parseReqPath(request);
+    assertEquals(parsedPath, listZoneCustomPagesPath);
+    // Verify that there is no query string
+    Map<String, String> query = TestUtilities.parseQueryString(request);
+    assertNull(query);
+  }
+
+  // Test the listZoneCustomPages operation with and without retries enabled
+  @Test
+  public void testListZoneCustomPagesWRetries() throws Throwable {
+    customPagesService.enableRetries(4, 30);
+    testListZoneCustomPagesWOptions();
+
+    customPagesService.disableRetries();
+    testListZoneCustomPagesWOptions();
+  }
+
+  // Test the getZoneCustomPage operation with a valid options model parameter
+  @Test
+  public void testGetZoneCustomPageWOptions() throws Throwable {
+    // Register a mock response
+    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-03-28T02:39:06.656Z\", \"modified_on\": \"2019-04-01T07:17:18.358Z\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
+    String getZoneCustomPagePath = "/v1/testString/zones/testString/custom_pages/basic_challenge";
+    server.enqueue(new MockResponse()
+      .setHeader("Content-type", "application/json")
+      .setResponseCode(200)
+      .setBody(mockResponseBody));
+
+    // Construct an instance of the GetZoneCustomPageOptions model
+    GetZoneCustomPageOptions getZoneCustomPageOptionsModel = new GetZoneCustomPageOptions.Builder()
+      .pageIdentifier("basic_challenge")
+      .build();
+
+    // Invoke getZoneCustomPage() with a valid options model and verify the result
+    Response<CustomPageSpecificResp> response = customPagesService.getZoneCustomPage(getZoneCustomPageOptionsModel).execute();
+    assertNotNull(response);
+    CustomPageSpecificResp responseObj = response.getResult();
+    assertNotNull(responseObj);
+
+    // Verify the contents of the request sent to the mock server
+    RecordedRequest request = server.takeRequest();
+    assertNotNull(request);
+    assertEquals(request.getMethod(), "GET");
+    // Verify request path
+    String parsedPath = TestUtilities.parseReqPath(request);
+    assertEquals(parsedPath, getZoneCustomPagePath);
+    // Verify that there is no query string
+    Map<String, String> query = TestUtilities.parseQueryString(request);
+    assertNull(query);
+  }
+
+  // Test the getZoneCustomPage operation with and without retries enabled
+  @Test
+  public void testGetZoneCustomPageWRetries() throws Throwable {
+    customPagesService.enableRetries(4, 30);
+    testGetZoneCustomPageWOptions();
+
+    customPagesService.disableRetries();
+    testGetZoneCustomPageWOptions();
+  }
+
+  // Test the getZoneCustomPage operation with a null options model (negative test)
+  @Test(expectedExceptions = IllegalArgumentException.class)
+  public void testGetZoneCustomPageNoOptions() throws Throwable {
+    server.enqueue(new MockResponse());
+    customPagesService.getZoneCustomPage(null).execute();
+  }
+
+  // Test the updateZoneCustomPage operation with a valid options model parameter
+  @Test
+  public void testUpdateZoneCustomPageWOptions() throws Throwable {
+    // Register a mock response
+    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-03-28T02:39:06.656Z\", \"modified_on\": \"2019-04-01T07:17:18.358Z\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
+    String updateZoneCustomPagePath = "/v1/testString/zones/testString/custom_pages/basic_challenge";
+    server.enqueue(new MockResponse()
+      .setHeader("Content-type", "application/json")
+      .setResponseCode(200)
+      .setBody(mockResponseBody));
+
+    // Construct an instance of the UpdateZoneCustomPageOptions model
+    UpdateZoneCustomPageOptions updateZoneCustomPageOptionsModel = new UpdateZoneCustomPageOptions.Builder()
+      .pageIdentifier("basic_challenge")
+      .url("https://www.example.com/basic_challenge_error.html")
+      .state("customized")
+      .build();
+
+    // Invoke updateZoneCustomPage() with a valid options model and verify the result
+    Response<CustomPageSpecificResp> response = customPagesService.updateZoneCustomPage(updateZoneCustomPageOptionsModel).execute();
+    assertNotNull(response);
+    CustomPageSpecificResp responseObj = response.getResult();
+    assertNotNull(responseObj);
+
+    // Verify the contents of the request sent to the mock server
+    RecordedRequest request = server.takeRequest();
+    assertNotNull(request);
+    assertEquals(request.getMethod(), "PUT");
+    // Verify request path
+    String parsedPath = TestUtilities.parseReqPath(request);
+    assertEquals(parsedPath, updateZoneCustomPagePath);
+    // Verify that there is no query string
+    Map<String, String> query = TestUtilities.parseQueryString(request);
+    assertNull(query);
+  }
+
+  // Test the updateZoneCustomPage operation with and without retries enabled
+  @Test
+  public void testUpdateZoneCustomPageWRetries() throws Throwable {
+    customPagesService.enableRetries(4, 30);
+    testUpdateZoneCustomPageWOptions();
+
+    customPagesService.disableRetries();
+    testUpdateZoneCustomPageWOptions();
+  }
+
+  // Test the updateZoneCustomPage operation with a null options model (negative test)
+  @Test(expectedExceptions = IllegalArgumentException.class)
+  public void testUpdateZoneCustomPageNoOptions() throws Throwable {
+    server.enqueue(new MockResponse());
+    customPagesService.updateZoneCustomPage(null).execute();
+  }
+
+  // Perform setup needed before each test method
+  @BeforeMethod
+  public void beforeEachTest() {
+    // Start the mock server.
+    try {
+      server = new MockWebServer();
+      server.start();
+    } catch (IOException err) {
+      fail("Failed to instantiate mock web server");
+    }
+
+    // Construct an instance of the service
+    constructClientService();
+  }
+
+  // Perform tear down after each test method
+  @AfterMethod
+  public void afterEachTest() throws IOException {
+    server.shutdown();
+    customPagesService = null;
+  }
+
+  // Constructs an instance of the service to be used by the tests
+  public void constructClientService() {
     System.setProperty("TESTSERVICE_AUTH_TYPE", "noAuth");
     final String serviceName = "testService";
     // set mock values for global params
@@ -65,327 +403,5 @@ public class CustomPagesTest {
     customPagesService = CustomPages.newInstance(crn, zoneIdentifier, serviceName);
     String url = server.url("/").toString();
     customPagesService.setServiceUrl(url);
-  }
-
-  /**
-  * Negative Test - construct the service with a null authenticator.
-  */
-  @Test(expectedExceptions = IllegalArgumentException.class)
-  public void testConstructorWithNullAuthenticator() throws Throwable {
-    final String serviceName = "testService";
-    // set mock values for global params
-    String crn = "testString";
-    String zoneIdentifier = "testString";
-
-    new CustomPages(crn, zoneIdentifier, serviceName, null);
-  }
-
-
-  @Test
-  public void testGetCrn() throws Throwable {
-    constructClientService();
-    assertEquals(customPagesService.getCrn(), "testString");
-  }
-
-
-  @Test
-  public void testGetZoneIdentifier() throws Throwable {
-    constructClientService();
-    assertEquals(customPagesService.getZoneIdentifier(), "testString");
-  }
-
-  @Test
-  public void testListInstanceCustomPagesWOptions() throws Throwable {
-    // Schedule some responses.
-    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": [{\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-01-01T12:00:00\", \"modified_on\": \"2019-01-01T12:00:00\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}], \"result_info\": {\"page\": 1, \"per_page\": 20, \"total_pages\": 1, \"count\": 10, \"total_count\": 10}}";
-    String listInstanceCustomPagesPath = java.net.URLEncoder.encode("/v1/testString/custom_pages", "UTF-8").replace("%2F", "/");
-
-    server.enqueue(new MockResponse()
-    .setHeader("Content-type", "application/json")
-    .setResponseCode(200)
-    .setBody(mockResponseBody));
-
-    constructClientService();
-
-    // Construct an instance of the ListInstanceCustomPagesOptions model
-    ListInstanceCustomPagesOptions listInstanceCustomPagesOptionsModel = new ListInstanceCustomPagesOptions();
-
-    // Invoke operation with valid options model (positive test)
-    Response<ListCustomPagesResp> response = customPagesService.listInstanceCustomPages(listInstanceCustomPagesOptionsModel).execute();
-    assertNotNull(response);
-    ListCustomPagesResp responseObj = response.getResult();
-    assertNotNull(responseObj);
-
-    // Verify the contents of the request
-    RecordedRequest request = server.takeRequest();
-    assertNotNull(request);
-    assertEquals(request.getMethod(), "GET");
-
-    // Check query
-    Map<String, String> query = TestUtilities.parseQueryString(request);
-    assertNull(query);
-
-    // Check request path
-    String parsedPath = TestUtilities.parseReqPath(request);
-    assertEquals(parsedPath, listInstanceCustomPagesPath);
-  }
-
-  @Test
-  public void testGetInstanceCustomPageWOptions() throws Throwable {
-    // Schedule some responses.
-    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-01-01T12:00:00\", \"modified_on\": \"2019-01-01T12:00:00\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
-    String getInstanceCustomPagePath = java.net.URLEncoder.encode("/v1/testString/custom_pages/basic_challenge", "UTF-8").replace("%2F", "/");
-
-    server.enqueue(new MockResponse()
-    .setHeader("Content-type", "application/json")
-    .setResponseCode(200)
-    .setBody(mockResponseBody));
-
-    constructClientService();
-
-    // Construct an instance of the GetInstanceCustomPageOptions model
-    GetInstanceCustomPageOptions getInstanceCustomPageOptionsModel = new GetInstanceCustomPageOptions.Builder()
-    .pageIdentifier("basic_challenge")
-    .build();
-
-    // Invoke operation with valid options model (positive test)
-    Response<CustomPageSpecificResp> response = customPagesService.getInstanceCustomPage(getInstanceCustomPageOptionsModel).execute();
-    assertNotNull(response);
-    CustomPageSpecificResp responseObj = response.getResult();
-    assertNotNull(responseObj);
-
-    // Verify the contents of the request
-    RecordedRequest request = server.takeRequest();
-    assertNotNull(request);
-    assertEquals(request.getMethod(), "GET");
-
-    // Check query
-    Map<String, String> query = TestUtilities.parseQueryString(request);
-    assertNull(query);
-
-    // Check request path
-    String parsedPath = TestUtilities.parseReqPath(request);
-    assertEquals(parsedPath, getInstanceCustomPagePath);
-  }
-
-  // Test the getInstanceCustomPage operation with null options model parameter
-  @Test(expectedExceptions = IllegalArgumentException.class)
-  public void testGetInstanceCustomPageNoOptions() throws Throwable {
-    // construct the service
-    constructClientService();
-
-    server.enqueue(new MockResponse());
-
-    // Invoke operation with null options model (negative test)
-    customPagesService.getInstanceCustomPage(null).execute();
-  }
-
-  @Test
-  public void testUpdateInstanceCustomPageWOptions() throws Throwable {
-    // Schedule some responses.
-    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-01-01T12:00:00\", \"modified_on\": \"2019-01-01T12:00:00\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
-    String updateInstanceCustomPagePath = java.net.URLEncoder.encode("/v1/testString/custom_pages/basic_challenge", "UTF-8").replace("%2F", "/");
-
-    server.enqueue(new MockResponse()
-    .setHeader("Content-type", "application/json")
-    .setResponseCode(200)
-    .setBody(mockResponseBody));
-
-    constructClientService();
-
-    // Construct an instance of the UpdateInstanceCustomPageOptions model
-    UpdateInstanceCustomPageOptions updateInstanceCustomPageOptionsModel = new UpdateInstanceCustomPageOptions.Builder()
-    .pageIdentifier("basic_challenge")
-    .url("https://www.example.com/basic_challenge_error.html")
-    .state("customized")
-    .build();
-
-    // Invoke operation with valid options model (positive test)
-    Response<CustomPageSpecificResp> response = customPagesService.updateInstanceCustomPage(updateInstanceCustomPageOptionsModel).execute();
-    assertNotNull(response);
-    CustomPageSpecificResp responseObj = response.getResult();
-    assertNotNull(responseObj);
-
-    // Verify the contents of the request
-    RecordedRequest request = server.takeRequest();
-    assertNotNull(request);
-    assertEquals(request.getMethod(), "PUT");
-
-    // Check query
-    Map<String, String> query = TestUtilities.parseQueryString(request);
-    assertNull(query);
-
-    // Check request path
-    String parsedPath = TestUtilities.parseReqPath(request);
-    assertEquals(parsedPath, updateInstanceCustomPagePath);
-  }
-
-  // Test the updateInstanceCustomPage operation with null options model parameter
-  @Test(expectedExceptions = IllegalArgumentException.class)
-  public void testUpdateInstanceCustomPageNoOptions() throws Throwable {
-    // construct the service
-    constructClientService();
-
-    server.enqueue(new MockResponse());
-
-    // Invoke operation with null options model (negative test)
-    customPagesService.updateInstanceCustomPage(null).execute();
-  }
-
-  @Test
-  public void testListZoneCustomPagesWOptions() throws Throwable {
-    // Schedule some responses.
-    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": [{\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-01-01T12:00:00\", \"modified_on\": \"2019-01-01T12:00:00\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}], \"result_info\": {\"page\": 1, \"per_page\": 20, \"total_pages\": 1, \"count\": 10, \"total_count\": 10}}";
-    String listZoneCustomPagesPath = java.net.URLEncoder.encode("/v1/testString/zones/testString/custom_pages", "UTF-8").replace("%2F", "/");
-
-    server.enqueue(new MockResponse()
-    .setHeader("Content-type", "application/json")
-    .setResponseCode(200)
-    .setBody(mockResponseBody));
-
-    constructClientService();
-
-    // Construct an instance of the ListZoneCustomPagesOptions model
-    ListZoneCustomPagesOptions listZoneCustomPagesOptionsModel = new ListZoneCustomPagesOptions();
-
-    // Invoke operation with valid options model (positive test)
-    Response<ListCustomPagesResp> response = customPagesService.listZoneCustomPages(listZoneCustomPagesOptionsModel).execute();
-    assertNotNull(response);
-    ListCustomPagesResp responseObj = response.getResult();
-    assertNotNull(responseObj);
-
-    // Verify the contents of the request
-    RecordedRequest request = server.takeRequest();
-    assertNotNull(request);
-    assertEquals(request.getMethod(), "GET");
-
-    // Check query
-    Map<String, String> query = TestUtilities.parseQueryString(request);
-    assertNull(query);
-
-    // Check request path
-    String parsedPath = TestUtilities.parseReqPath(request);
-    assertEquals(parsedPath, listZoneCustomPagesPath);
-  }
-
-  @Test
-  public void testGetZoneCustomPageWOptions() throws Throwable {
-    // Schedule some responses.
-    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-01-01T12:00:00\", \"modified_on\": \"2019-01-01T12:00:00\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
-    String getZoneCustomPagePath = java.net.URLEncoder.encode("/v1/testString/zones/testString/custom_pages/basic_challenge", "UTF-8").replace("%2F", "/");
-
-    server.enqueue(new MockResponse()
-    .setHeader("Content-type", "application/json")
-    .setResponseCode(200)
-    .setBody(mockResponseBody));
-
-    constructClientService();
-
-    // Construct an instance of the GetZoneCustomPageOptions model
-    GetZoneCustomPageOptions getZoneCustomPageOptionsModel = new GetZoneCustomPageOptions.Builder()
-    .pageIdentifier("basic_challenge")
-    .build();
-
-    // Invoke operation with valid options model (positive test)
-    Response<CustomPageSpecificResp> response = customPagesService.getZoneCustomPage(getZoneCustomPageOptionsModel).execute();
-    assertNotNull(response);
-    CustomPageSpecificResp responseObj = response.getResult();
-    assertNotNull(responseObj);
-
-    // Verify the contents of the request
-    RecordedRequest request = server.takeRequest();
-    assertNotNull(request);
-    assertEquals(request.getMethod(), "GET");
-
-    // Check query
-    Map<String, String> query = TestUtilities.parseQueryString(request);
-    assertNull(query);
-
-    // Check request path
-    String parsedPath = TestUtilities.parseReqPath(request);
-    assertEquals(parsedPath, getZoneCustomPagePath);
-  }
-
-  // Test the getZoneCustomPage operation with null options model parameter
-  @Test(expectedExceptions = IllegalArgumentException.class)
-  public void testGetZoneCustomPageNoOptions() throws Throwable {
-    // construct the service
-    constructClientService();
-
-    server.enqueue(new MockResponse());
-
-    // Invoke operation with null options model (negative test)
-    customPagesService.getZoneCustomPage(null).execute();
-  }
-
-  @Test
-  public void testUpdateZoneCustomPageWOptions() throws Throwable {
-    // Schedule some responses.
-    String mockResponseBody = "{\"success\": true, \"errors\": [[\"errors\"]], \"messages\": [[\"messages\"]], \"result\": {\"id\": \"basic_challenge\", \"description\": \"Basic Challenge\", \"required_tokens\": [\"::CAPTCHA_BOX::\"], \"preview_target\": \"block:basic-sec-captcha\", \"created_on\": \"2019-01-01T12:00:00\", \"modified_on\": \"2019-01-01T12:00:00\", \"url\": \"https://www.example.com/basic_challenge_error.html\", \"state\": \"customized\"}}";
-    String updateZoneCustomPagePath = java.net.URLEncoder.encode("/v1/testString/zones/testString/custom_pages/basic_challenge", "UTF-8").replace("%2F", "/");
-
-    server.enqueue(new MockResponse()
-    .setHeader("Content-type", "application/json")
-    .setResponseCode(200)
-    .setBody(mockResponseBody));
-
-    constructClientService();
-
-    // Construct an instance of the UpdateZoneCustomPageOptions model
-    UpdateZoneCustomPageOptions updateZoneCustomPageOptionsModel = new UpdateZoneCustomPageOptions.Builder()
-    .pageIdentifier("basic_challenge")
-    .url("https://www.example.com/basic_challenge_error.html")
-    .state("customized")
-    .build();
-
-    // Invoke operation with valid options model (positive test)
-    Response<CustomPageSpecificResp> response = customPagesService.updateZoneCustomPage(updateZoneCustomPageOptionsModel).execute();
-    assertNotNull(response);
-    CustomPageSpecificResp responseObj = response.getResult();
-    assertNotNull(responseObj);
-
-    // Verify the contents of the request
-    RecordedRequest request = server.takeRequest();
-    assertNotNull(request);
-    assertEquals(request.getMethod(), "PUT");
-
-    // Check query
-    Map<String, String> query = TestUtilities.parseQueryString(request);
-    assertNull(query);
-
-    // Check request path
-    String parsedPath = TestUtilities.parseReqPath(request);
-    assertEquals(parsedPath, updateZoneCustomPagePath);
-  }
-
-  // Test the updateZoneCustomPage operation with null options model parameter
-  @Test(expectedExceptions = IllegalArgumentException.class)
-  public void testUpdateZoneCustomPageNoOptions() throws Throwable {
-    // construct the service
-    constructClientService();
-
-    server.enqueue(new MockResponse());
-
-    // Invoke operation with null options model (negative test)
-    customPagesService.updateZoneCustomPage(null).execute();
-  }
-
-  /** Initialize the server */
-  @BeforeMethod
-  public void setUpMockServer() {
-    try {
-        server = new MockWebServer();
-        // register handler
-        server.start();
-        }
-    catch (IOException err) {
-        fail("Failed to instantiate mock web server");
-    }
-  }
-
-  @AfterMethod
-  public void tearDownMockServer() throws IOException {
-    server.shutdown();
-    customPagesService = null;
   }
 }

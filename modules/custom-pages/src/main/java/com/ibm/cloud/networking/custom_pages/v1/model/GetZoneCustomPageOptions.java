@@ -1,5 +1,5 @@
 /*
- * (C) Copyright IBM Corp. 2020.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with
  * the License. You may obtain a copy of the License at
@@ -10,6 +10,7 @@
  * an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations under the License.
  */
+
 package com.ibm.cloud.networking.custom_pages.v1.model;
 
 import com.ibm.cloud.sdk.core.service.model.GenericModel;
@@ -37,6 +38,8 @@ public class GetZoneCustomPageOptions extends GenericModel {
     String IP_BLOCK = "ip_block";
     /** under_attack. */
     String UNDER_ATTACK = "under_attack";
+    /** always_online. */
+    String ALWAYS_ONLINE = "always_online";
   }
 
   protected String pageIdentifier;
@@ -47,6 +50,11 @@ public class GetZoneCustomPageOptions extends GenericModel {
   public static class Builder {
     private String pageIdentifier;
 
+    /**
+     * Instantiates a new Builder from an existing GetZoneCustomPageOptions instance.
+     *
+     * @param getZoneCustomPageOptions the instance to initialize the Builder with
+     */
     private Builder(GetZoneCustomPageOptions getZoneCustomPageOptions) {
       this.pageIdentifier = getZoneCustomPageOptions.pageIdentifier;
     }
@@ -86,6 +94,8 @@ public class GetZoneCustomPageOptions extends GenericModel {
       return this;
     }
   }
+
+  protected GetZoneCustomPageOptions() { }
 
   protected GetZoneCustomPageOptions(Builder builder) {
     com.ibm.cloud.sdk.core.util.Validator.notEmpty(builder.pageIdentifier,

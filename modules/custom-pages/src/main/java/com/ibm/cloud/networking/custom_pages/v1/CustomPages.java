@@ -1,5 +1,5 @@
 /*
- * (C) Copyright IBM Corp. 2020.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with
  * the License. You may obtain a copy of the License at
@@ -12,7 +12,7 @@
  */
 
 /*
- * IBM OpenAPI SDK Code Generator Version: 3.12.1-318e07c8-20200909-152230
+ * IBM OpenAPI SDK Code Generator Version: 3.114.0-a902401e-20260427-192904
  */
 
 package com.ibm.cloud.networking.custom_pages.v1;
@@ -34,18 +34,25 @@ import com.ibm.cloud.sdk.core.security.Authenticator;
 import com.ibm.cloud.sdk.core.security.ConfigBasedAuthenticatorFactory;
 import com.ibm.cloud.sdk.core.service.BaseService;
 import com.ibm.cloud.sdk.core.util.ResponseConverterUtils;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
 /**
  * Custom Pages.
  *
- * @version v1
+ * API Version: 1.0.0
  */
 public class CustomPages extends BaseService {
 
+  /**
+   * Default service name used when configuring the `CustomPages` client.
+   */
   public static final String DEFAULT_SERVICE_NAME = "custom_pages";
 
+  /**
+   * Default service endpoint URL.
+   */
   public static final String DEFAULT_SERVICE_URL = "https://api.cis.cloud.ibm.com";
 
   private String crn;
@@ -147,9 +154,9 @@ public class CustomPages extends BaseService {
    * @return a {@link ServiceCall} with a result of type {@link ListCustomPagesResp}
    */
   public ServiceCall<ListCustomPagesResp> listInstanceCustomPages(ListInstanceCustomPagesOptions listInstanceCustomPagesOptions) {
-    String[] pathSegments = { "v1", "custom_pages" };
-    String[] pathParameters = { this.crn };
-    RequestBuilder builder = RequestBuilder.get(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/custom_pages", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("custom_pages", "v1", "listInstanceCustomPages");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -182,9 +189,10 @@ public class CustomPages extends BaseService {
   public ServiceCall<CustomPageSpecificResp> getInstanceCustomPage(GetInstanceCustomPageOptions getInstanceCustomPageOptions) {
     com.ibm.cloud.sdk.core.util.Validator.notNull(getInstanceCustomPageOptions,
       "getInstanceCustomPageOptions cannot be null");
-    String[] pathSegments = { "v1", "custom_pages" };
-    String[] pathParameters = { this.crn, getInstanceCustomPageOptions.pageIdentifier() };
-    RequestBuilder builder = RequestBuilder.get(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("page_identifier", getInstanceCustomPageOptions.pageIdentifier());
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/custom_pages/{page_identifier}", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("custom_pages", "v1", "getInstanceCustomPage");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -206,9 +214,10 @@ public class CustomPages extends BaseService {
   public ServiceCall<CustomPageSpecificResp> updateInstanceCustomPage(UpdateInstanceCustomPageOptions updateInstanceCustomPageOptions) {
     com.ibm.cloud.sdk.core.util.Validator.notNull(updateInstanceCustomPageOptions,
       "updateInstanceCustomPageOptions cannot be null");
-    String[] pathSegments = { "v1", "custom_pages" };
-    String[] pathParameters = { this.crn, updateInstanceCustomPageOptions.pageIdentifier() };
-    RequestBuilder builder = RequestBuilder.put(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("page_identifier", updateInstanceCustomPageOptions.pageIdentifier());
+    RequestBuilder builder = RequestBuilder.put(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/custom_pages/{page_identifier}", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("custom_pages", "v1", "updateInstanceCustomPage");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -236,9 +245,10 @@ public class CustomPages extends BaseService {
    * @return a {@link ServiceCall} with a result of type {@link ListCustomPagesResp}
    */
   public ServiceCall<ListCustomPagesResp> listZoneCustomPages(ListZoneCustomPagesOptions listZoneCustomPagesOptions) {
-    String[] pathSegments = { "v1", "zones", "custom_pages" };
-    String[] pathParameters = { this.crn, this.zoneIdentifier };
-    RequestBuilder builder = RequestBuilder.get(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/custom_pages", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("custom_pages", "v1", "listZoneCustomPages");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -271,9 +281,11 @@ public class CustomPages extends BaseService {
   public ServiceCall<CustomPageSpecificResp> getZoneCustomPage(GetZoneCustomPageOptions getZoneCustomPageOptions) {
     com.ibm.cloud.sdk.core.util.Validator.notNull(getZoneCustomPageOptions,
       "getZoneCustomPageOptions cannot be null");
-    String[] pathSegments = { "v1", "zones", "custom_pages" };
-    String[] pathParameters = { this.crn, this.zoneIdentifier, getZoneCustomPageOptions.pageIdentifier() };
-    RequestBuilder builder = RequestBuilder.get(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    pathParamsMap.put("page_identifier", getZoneCustomPageOptions.pageIdentifier());
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/custom_pages/{page_identifier}", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("custom_pages", "v1", "getZoneCustomPage");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -295,9 +307,11 @@ public class CustomPages extends BaseService {
   public ServiceCall<CustomPageSpecificResp> updateZoneCustomPage(UpdateZoneCustomPageOptions updateZoneCustomPageOptions) {
     com.ibm.cloud.sdk.core.util.Validator.notNull(updateZoneCustomPageOptions,
       "updateZoneCustomPageOptions cannot be null");
-    String[] pathSegments = { "v1", "zones", "custom_pages" };
-    String[] pathParameters = { this.crn, this.zoneIdentifier, updateZoneCustomPageOptions.pageIdentifier() };
-    RequestBuilder builder = RequestBuilder.put(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    pathParamsMap.put("page_identifier", updateZoneCustomPageOptions.pageIdentifier());
+    RequestBuilder builder = RequestBuilder.put(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/custom_pages/{page_identifier}", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("custom_pages", "v1", "updateZoneCustomPage");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
