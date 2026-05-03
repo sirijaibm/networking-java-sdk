@@ -149,6 +149,9 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 import static org.testng.Assert.*;
+import com.ibm.cloud.networking.zones_settings.v1.model.GetSecurityLevelOptions;
+import com.ibm.cloud.networking.zones_settings.v1.model.SecurityLevelResp;
+import com.ibm.cloud.networking.zones_settings.v1.model.UpdateSecurityLevelOptions;
 
 /**
  * Integration test class for the ZonesSettings service.
@@ -1961,5 +1964,41 @@ public class ZonesSettingsIT extends SdkIntegrationTestBase {
   public void tearDown() {
     // Add any clean up logic here
     System.out.println("Clean up complete.");
+  }
+
+  @Test
+  public void testGetSecurityLevel() throws Exception {
+    try {
+      GetSecurityLevelOptions getSecurityLevelOptions = new GetSecurityLevelOptions();
+
+      Response<SecurityLevelResp> response = service.getSecurityLevel(getSecurityLevelOptions).execute();
+      assertNotNull(response);
+      assertEquals(response.getStatusCode(), 200);
+
+      SecurityLevelResp securityLevelRespResult = response.getResult();
+      assertNotNull(securityLevelRespResult);
+    } catch (ServiceResponseException e) {
+      fail(String.format("Service returned status code %d: %s\nError details: %s",
+        e.getStatusCode(), e.getMessage(), e.getDebuggingInfo()));
+    }
+  }
+
+  @Test
+  public void testUpdateSecurityLevel() throws Exception {
+    try {
+      UpdateSecurityLevelOptions updateSecurityLevelOptions = new UpdateSecurityLevelOptions.Builder()
+        .value("high")
+        .build();
+
+      Response<SecurityLevelResp> response = service.updateSecurityLevel(updateSecurityLevelOptions).execute();
+      assertNotNull(response);
+      assertEquals(response.getStatusCode(), 200);
+
+      SecurityLevelResp securityLevelRespResult = response.getResult();
+      assertNotNull(securityLevelRespResult);
+    } catch (ServiceResponseException e) {
+      fail(String.format("Service returned status code %d: %s\nError details: %s",
+        e.getStatusCode(), e.getMessage(), e.getDebuggingInfo()));
+    }
   }
  }
