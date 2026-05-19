@@ -33,6 +33,16 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 import static org.testng.Assert.*;
+import com.ibm.cloud.networking.routing.v1.model.GetRoutingLatencyColosOptions;
+import com.ibm.cloud.networking.routing.v1.model.GetRoutingLatencyOptions;
+import com.ibm.cloud.networking.routing.v1.model.GetRoutingTieredCachingOptions;
+import com.ibm.cloud.networking.routing.v1.model.RoutingLatencyColosResp;
+import com.ibm.cloud.networking.routing.v1.model.RoutingLatencyColosRespResult;
+import com.ibm.cloud.networking.routing.v1.model.RoutingLatencyResp;
+import com.ibm.cloud.networking.routing.v1.model.RoutingLatencyRespResult;
+import com.ibm.cloud.networking.routing.v1.model.RoutingTieredCachingResp;
+import com.ibm.cloud.networking.routing.v1.model.RoutingTieredCachingRespResult;
+import com.ibm.cloud.networking.routing.v1.model.UpdateRoutingTieredCachingOptions;
 
 /**
  * Integration test class for the Routing service.
@@ -124,4 +134,110 @@ public class RoutingIT extends SdkIntegrationTestBase {
     // Add any clean up logic here
     System.out.println("Clean up complete.");
   }
+
+  @Test
+    public void testGetRoutingLatency() throws Exception {
+      try {
+        GetRoutingLatencyOptions getRoutingLatencyOptions = new GetRoutingLatencyOptions.Builder()
+          .bins(Long.valueOf("50"))
+          .build();
+
+        // Invoke operation
+        Response<RoutingLatencyResp> response = service.getRoutingLatency(getRoutingLatencyOptions).execute();
+        // Validate response
+        assertNotNull(response);
+        assertEquals(response.getStatusCode(), 200);
+
+        RoutingLatencyResp routingLatencyRespResult = response.getResult();
+        RoutingLatencyRespResult result = routingLatencyRespResult.getResult();
+
+        assertNotNull(routingLatencyRespResult);
+        assertNotNull(result);
+        assertNotNull(result.getBins());
+        assertNotNull(result.getRange());
+        assertNotNull(result.getTimeRange());
+        assertNotNull(result.getData());
+      } catch (ServiceResponseException e) {
+          fail(String.format("Service returned status code %d: %s\nError details: %s",
+            e.getStatusCode(), e.getMessage(), e.getDebuggingInfo()));
+      }
+    }
+
+    @Test
+    public void testGetRoutingLatencyColos() throws Exception {
+      try {
+        GetRoutingLatencyColosOptions getRoutingLatencyColosOptions = new GetRoutingLatencyColosOptions();
+
+        // Invoke operation
+        Response<RoutingLatencyColosResp> response = service.getRoutingLatencyColos(getRoutingLatencyColosOptions).execute();
+        // Validate response
+        assertNotNull(response);
+        assertEquals(response.getStatusCode(), 200);
+
+        RoutingLatencyColosResp routingLatencyColosRespResult = response.getResult();
+        RoutingLatencyColosRespResult result = routingLatencyColosRespResult.getResult();
+
+        assertNotNull(routingLatencyColosRespResult);
+        assertNotNull(result);
+        assertNotNull(result.getType());
+        assertNotNull(result.getFeatures());
+      } catch (ServiceResponseException e) {
+          fail(String.format("Service returned status code %d: %s\nError details: %s",
+            e.getStatusCode(), e.getMessage(), e.getDebuggingInfo()));
+      }
+    }
+
+    @Test
+    public void testGetRoutingTieredCaching() throws Exception {
+      try {
+        GetRoutingTieredCachingOptions getRoutingTieredCachingOptions = new GetRoutingTieredCachingOptions();
+
+        // Invoke operation
+        Response<RoutingTieredCachingResp> response = service.getRoutingTieredCaching(getRoutingTieredCachingOptions).execute();
+        // Validate response
+        assertNotNull(response);
+        assertEquals(response.getStatusCode(), 200);
+
+        RoutingTieredCachingResp routingTieredCachingRespResult = response.getResult();
+        RoutingTieredCachingRespResult result = routingTieredCachingRespResult.getResult();
+
+        assertNotNull(routingTieredCachingRespResult);
+        assertNotNull(result);
+        assertNotNull(result.getId());
+        assertNotNull(result.getValue());
+        assertNotNull(result.isEditable());
+        assertNotNull(result.getModifiedOn());
+      } catch (ServiceResponseException e) {
+          fail(String.format("Service returned status code %d: %s\nError details: %s",
+            e.getStatusCode(), e.getMessage(), e.getDebuggingInfo()));
+      }
+    }
+
+    @Test
+    public void testUpdateRoutingTieredCaching() throws Exception {
+      try {
+        UpdateRoutingTieredCachingOptions updateRoutingTieredCachingOptions = new UpdateRoutingTieredCachingOptions.Builder()
+          .value("on")
+          .build();
+
+        // Invoke operation
+        Response<RoutingTieredCachingResp> response = service.updateRoutingTieredCaching(updateRoutingTieredCachingOptions).execute();
+        // Validate response
+        assertNotNull(response);
+        assertEquals(response.getStatusCode(), 200);
+
+        RoutingTieredCachingResp routingTieredCachingRespResult = response.getResult();
+        RoutingTieredCachingRespResult result = routingTieredCachingRespResult.getResult();
+
+        assertNotNull(routingTieredCachingRespResult);
+        assertNotNull(result);
+        assertNotNull(result.getId());
+        assertNotNull(result.getValue());
+        assertNotNull(result.isEditable());
+        assertNotNull(result.getModifiedOn());
+      } catch (ServiceResponseException e) {
+          fail(String.format("Service returned status code %d: %s\nError details: %s",
+            e.getStatusCode(), e.getMessage(), e.getDebuggingInfo()));
+      }
+    }
  }
