@@ -1,5 +1,5 @@
 /*
- * (C) Copyright IBM Corp. 2020.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with
  * the License. You may obtain a copy of the License at
@@ -12,15 +12,22 @@
  */
 
 /*
- * IBM OpenAPI SDK Code Generator Version: 3.12.1-318e07c8-20200909-152230
+ * IBM OpenAPI SDK Code Generator Version: 3.114.0-a902401e-20260427-192904
  */
 
 package com.ibm.cloud.networking.routing.v1;
 
 import com.google.gson.JsonObject;
 import com.ibm.cloud.networking.common.SdkCommon;
+import com.ibm.cloud.networking.routing.v1.model.GetRoutingLatencyColosOptions;
+import com.ibm.cloud.networking.routing.v1.model.GetRoutingLatencyOptions;
+import com.ibm.cloud.networking.routing.v1.model.GetRoutingTieredCachingOptions;
 import com.ibm.cloud.networking.routing.v1.model.GetSmartRoutingOptions;
+import com.ibm.cloud.networking.routing.v1.model.RoutingLatencyColosResp;
+import com.ibm.cloud.networking.routing.v1.model.RoutingLatencyResp;
+import com.ibm.cloud.networking.routing.v1.model.RoutingTieredCachingResp;
 import com.ibm.cloud.networking.routing.v1.model.SmartRoutingResp;
+import com.ibm.cloud.networking.routing.v1.model.UpdateRoutingTieredCachingOptions;
 import com.ibm.cloud.networking.routing.v1.model.UpdateSmartRoutingOptions;
 import com.ibm.cloud.sdk.core.http.RequestBuilder;
 import com.ibm.cloud.sdk.core.http.ResponseConverter;
@@ -29,18 +36,25 @@ import com.ibm.cloud.sdk.core.security.Authenticator;
 import com.ibm.cloud.sdk.core.security.ConfigBasedAuthenticatorFactory;
 import com.ibm.cloud.sdk.core.service.BaseService;
 import com.ibm.cloud.sdk.core.util.ResponseConverterUtils;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
 /**
  * Routing.
  *
- * @version v1
+ * API Version: 1.0.1
  */
 public class Routing extends BaseService {
 
+  /**
+   * Default service name used when configuring the `Routing` client.
+   */
   public static final String DEFAULT_SERVICE_NAME = "routing";
 
+  /**
+   * Default service endpoint URL.
+   */
   public static final String DEFAULT_SERVICE_URL = "https://api.cis.cloud.ibm.com";
 
   private String crn;
@@ -142,9 +156,10 @@ public class Routing extends BaseService {
    * @return a {@link ServiceCall} with a result of type {@link SmartRoutingResp}
    */
   public ServiceCall<SmartRoutingResp> getSmartRouting(GetSmartRoutingOptions getSmartRoutingOptions) {
-    String[] pathSegments = { "v1", "zones", "routing/smart_routing" };
-    String[] pathParameters = { this.crn, this.zoneIdentifier };
-    RequestBuilder builder = RequestBuilder.get(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/routing/smart_routing", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("routing", "v1", "getSmartRouting");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -180,9 +195,10 @@ public class Routing extends BaseService {
       updateSmartRoutingOptions = new UpdateSmartRoutingOptions.Builder().build();
       skipBody = true;
     }
-    String[] pathSegments = { "v1", "zones", "routing/smart_routing" };
-    String[] pathParameters = { this.crn, this.zoneIdentifier };
-    RequestBuilder builder = RequestBuilder.patch(RequestBuilder.constructHttpUrl(getServiceUrl(), pathSegments, pathParameters));
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.patch(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/routing/smart_routing", pathParamsMap));
     Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("routing", "v1", "updateSmartRouting");
     for (Entry<String, String> header : sdkHeaders.entrySet()) {
       builder.header(header.getKey(), header.getValue());
@@ -209,6 +225,160 @@ public class Routing extends BaseService {
    */
   public ServiceCall<SmartRoutingResp> updateSmartRouting() {
     return updateSmartRouting(null);
+  }
+
+  /**
+   * Get routing tiered cache setting.
+   *
+   * Get routing tiered cache setting for a zone.
+   *
+   * @param getRoutingTieredCachingOptions the {@link GetRoutingTieredCachingOptions} containing the options for the call
+   * @return a {@link ServiceCall} with a result of type {@link RoutingTieredCachingResp}
+   */
+  public ServiceCall<RoutingTieredCachingResp> getRoutingTieredCaching(GetRoutingTieredCachingOptions getRoutingTieredCachingOptions) {
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/routing/tiered_caching", pathParamsMap));
+    Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("routing", "v1", "getRoutingTieredCaching");
+    for (Entry<String, String> header : sdkHeaders.entrySet()) {
+      builder.header(header.getKey(), header.getValue());
+    }
+    builder.header("Accept", "application/json");
+    ResponseConverter<RoutingTieredCachingResp> responseConverter =
+      ResponseConverterUtils.getValue(new com.google.gson.reflect.TypeToken<RoutingTieredCachingResp>() { }.getType());
+    return createServiceCall(builder.build(), responseConverter);
+  }
+
+  /**
+   * Get routing tiered cache setting.
+   *
+   * Get routing tiered cache setting for a zone.
+   *
+   * @return a {@link ServiceCall} with a result of type {@link RoutingTieredCachingResp}
+   */
+  public ServiceCall<RoutingTieredCachingResp> getRoutingTieredCaching() {
+    return getRoutingTieredCaching(null);
+  }
+
+  /**
+   * Update routing tiered cache setting.
+   *
+   * Update routing tiered cache setting for a zone.
+   *
+   * @param updateRoutingTieredCachingOptions the {@link UpdateRoutingTieredCachingOptions} containing the options for the call
+   * @return a {@link ServiceCall} with a result of type {@link RoutingTieredCachingResp}
+   */
+  public ServiceCall<RoutingTieredCachingResp> updateRoutingTieredCaching(UpdateRoutingTieredCachingOptions updateRoutingTieredCachingOptions) {
+    boolean skipBody = false;
+    if (updateRoutingTieredCachingOptions == null) {
+      updateRoutingTieredCachingOptions = new UpdateRoutingTieredCachingOptions.Builder().build();
+      skipBody = true;
+    }
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.patch(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/routing/tiered_caching", pathParamsMap));
+    Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("routing", "v1", "updateRoutingTieredCaching");
+    for (Entry<String, String> header : sdkHeaders.entrySet()) {
+      builder.header(header.getKey(), header.getValue());
+    }
+    builder.header("Accept", "application/json");
+    if (!skipBody) {
+      final JsonObject contentJson = new JsonObject();
+      if (updateRoutingTieredCachingOptions.value() != null) {
+        contentJson.addProperty("value", updateRoutingTieredCachingOptions.value());
+      }
+      builder.bodyJson(contentJson);
+    }
+    ResponseConverter<RoutingTieredCachingResp> responseConverter =
+      ResponseConverterUtils.getValue(new com.google.gson.reflect.TypeToken<RoutingTieredCachingResp>() { }.getType());
+    return createServiceCall(builder.build(), responseConverter);
+  }
+
+  /**
+   * Update routing tiered cache setting.
+   *
+   * Update routing tiered cache setting for a zone.
+   *
+   * @return a {@link ServiceCall} with a result of type {@link RoutingTieredCachingResp}
+   */
+  public ServiceCall<RoutingTieredCachingResp> updateRoutingTieredCaching() {
+    return updateRoutingTieredCaching(null);
+  }
+
+  /**
+   * Get Routing Latency Analytics.
+   *
+   * Get Routing Latency Analytics for a given zone.
+   *
+   * @param getRoutingLatencyOptions the {@link GetRoutingLatencyOptions} containing the options for the call
+   * @return a {@link ServiceCall} with a result of type {@link RoutingLatencyResp}
+   */
+  public ServiceCall<RoutingLatencyResp> getRoutingLatency(GetRoutingLatencyOptions getRoutingLatencyOptions) {
+    if (getRoutingLatencyOptions == null) {
+      getRoutingLatencyOptions = new GetRoutingLatencyOptions.Builder().build();
+    }
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/routing/latency", pathParamsMap));
+    Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("routing", "v1", "getRoutingLatency");
+    for (Entry<String, String> header : sdkHeaders.entrySet()) {
+      builder.header(header.getKey(), header.getValue());
+    }
+    builder.header("Accept", "application/json");
+    if (getRoutingLatencyOptions.bins() != null) {
+      builder.query("bins", String.valueOf(getRoutingLatencyOptions.bins()));
+    }
+    ResponseConverter<RoutingLatencyResp> responseConverter =
+      ResponseConverterUtils.getValue(new com.google.gson.reflect.TypeToken<RoutingLatencyResp>() { }.getType());
+    return createServiceCall(builder.build(), responseConverter);
+  }
+
+  /**
+   * Get Routing Latency Analytics.
+   *
+   * Get Routing Latency Analytics for a given zone.
+   *
+   * @return a {@link ServiceCall} with a result of type {@link RoutingLatencyResp}
+   */
+  public ServiceCall<RoutingLatencyResp> getRoutingLatency() {
+    return getRoutingLatency(null);
+  }
+
+  /**
+   * Get Routing Latency Colos Analytics.
+   *
+   * Get Routing Latency Colos Analytics for a given zone.
+   *
+   * @param getRoutingLatencyColosOptions the {@link GetRoutingLatencyColosOptions} containing the options for the call
+   * @return a {@link ServiceCall} with a result of type {@link RoutingLatencyColosResp}
+   */
+  public ServiceCall<RoutingLatencyColosResp> getRoutingLatencyColos(GetRoutingLatencyColosOptions getRoutingLatencyColosOptions) {
+    Map<String, String> pathParamsMap = new HashMap<String, String>();
+    pathParamsMap.put("crn", this.crn);
+    pathParamsMap.put("zone_identifier", this.zoneIdentifier);
+    RequestBuilder builder = RequestBuilder.get(RequestBuilder.resolveRequestUrl(getServiceUrl(), "/v1/{crn}/zones/{zone_identifier}/routing/latency/colos", pathParamsMap));
+    Map<String, String> sdkHeaders = SdkCommon.getSdkHeaders("routing", "v1", "getRoutingLatencyColos");
+    for (Entry<String, String> header : sdkHeaders.entrySet()) {
+      builder.header(header.getKey(), header.getValue());
+    }
+    builder.header("Accept", "application/json");
+    ResponseConverter<RoutingLatencyColosResp> responseConverter =
+      ResponseConverterUtils.getValue(new com.google.gson.reflect.TypeToken<RoutingLatencyColosResp>() { }.getType());
+    return createServiceCall(builder.build(), responseConverter);
+  }
+
+  /**
+   * Get Routing Latency Colos Analytics.
+   *
+   * Get Routing Latency Colos Analytics for a given zone.
+   *
+   * @return a {@link ServiceCall} with a result of type {@link RoutingLatencyColosResp}
+   */
+  public ServiceCall<RoutingLatencyColosResp> getRoutingLatencyColos() {
+    return getRoutingLatencyColos(null);
   }
 
 }
